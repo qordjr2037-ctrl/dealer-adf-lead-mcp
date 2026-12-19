@@ -2,7 +2,10 @@
 
 [![Glama MCP Server](https://glama.ai/mcp/servers/@qordjr2037-ctrl/dealer-adf-lead-mcp/badges/score.svg)](https://glama.ai/mcp/servers/@qordjr2037-ctrl/dealer-adf-lead-mcp)
 
-Offline Model Context Protocol (MCP) server & free browser tool for automotive dealership BDC teams and CRM integrators:
+> **Validate dealership ADF/XML leads & ISO 3779 VINs free in your browser (5 seconds, no login, VinSolutions / CDK / Elead alternative):**
+> **[Open Free Dealer ADF/XML & BDC Response Checker →](https://qordjr2037-ctrl.github.io/dealer-adf-lead-mcp/?utm_source=gh-readme&utm_medium=dealer-adf-lead-mcp)** · Includes 1-click 5-second automated BDC audit delivery.
+
+Free **car dealership ADF/XML 1.0 lead parser, VIN checksum validator, and 5-minute BDC response auditor** — offline browser tool & Model Context Protocol (MCP) server for dealership BDC teams and CRM integrators:
 
 1. **`parse_validate_adf_xml`** — Validate Auto-Lead Data Format (ADF 1.0 XML) leads from Cars.com, Autotrader, CarGurus, and dealer websites for VinSolutions, DealerSocket, and Elead CRM ingestion. Checks required XML nodes, ISO 3779 VIN check-digit, contactability, and 5-minute BDC SLA risk.
 2. **`decode_vin_and_draft_vdp`** — Offline ISO 3779 17-character VIN check-digit validator, WMI manufacturer & model-year decoder, and FTC-compliant VDP vehicle description generator.
