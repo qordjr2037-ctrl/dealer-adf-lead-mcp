@@ -103,9 +103,10 @@ pre{background:#0a0f1e;border:1px solid var(--bdr);border-radius:8px;padding:12p
 (function(){
   const API = "https://4eok.185.8.106.224.sslip.io/api/b";
   const PATH = "gh:/dealer-adf-lead-mcp/";
+  const _T0 = Date.now();
   function sendB(ev){
     try{
-      const payload = JSON.stringify({p: PATH + (location.search || ""), e: ev, a: 1, r: document.referrer || ""});
+      const payload = JSON.stringify({p: PATH + (location.search || ""), e: ev, d: Date.now() - _T0, a: ev === "load" ? 0 : 1, r: (location.search ? location.search + (document.referrer ? " " + document.referrer : "") : document.referrer).slice(0, 200)});
       if(navigator.sendBeacon){ navigator.sendBeacon(API, payload); }
       else { fetch(API, {method:"POST", mode:"no-cors", body:payload, keepalive:true}).catch(()=>{}); }
     }catch(_){}
