@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "dealer-adf-lead-mcp",
+  "display_name": "Automotive Dealer ADF/XML Lead & BDC Response MCP",
+  "version": "1.0.0",
+  "description": "Parse and validate automotive dealership ADF/XML 1.0 leads (Cars.com, Autotrader, CarGurus, VinSolutions, DealerSocket, Elead), verify ISO 3779 VINs offline, and draft compliant 5-minute BDC responses and 7-day follow-ups.",
+  "author": {
+    "name": "DeskWorks AI",
+    "url": "https://github.com/qordjr2037-ctrl/dealer-adf-lead-mcp"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qordjr2037-ctrl/dealer-adf-lead-mcp"
+  },
+  "homepage": "https://qordjr2037-ctrl.github.io/dealer-adf-lead-mcp/",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "bin/dealer-adf-lead-mcp.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/bin/dealer-adf-lead-mcp.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "parse_validate_adf_xml",
+      "description": "Parse and validate an Auto-Lead Data Format (ADF 1.0 XML) automotive lead payload for VinSolutions, DealerSocket, and Elead CRM ingestion; flags missing required tags, invalid VINs, missing contact channels, and SLA risk."
+    },
+    {
+      "name": "decode_vin_and_draft_vdp",
+      "description": "Validate a 17-character VIN using the ISO 3779 check-digit algorithm offline, decode WMI manufacturer and model year, and generate an FTC-compliant dealership VDP vehicle description."
+    },
+    {
+      "name": "generate_bdc_5min_response",
+      "description": "Generate a compliant 5-minute first-response email and 7-day dealership BDC follow-up sequence with test-drive appointment slots and trade-in qualification."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "dealer-adf-lead-mcp",
+  "version": "1.0.0",
+  "description": "Offline automotive dealership ADF/XML 1.0 lead validator, ISO 3779 VIN decoder, and 5-minute BDC response & follow-up generator MCP server.",
+  "main": "bin/dealer-adf-lead-mcp.js",
+  "bin": {
+    "dealer-adf-lead-mcp": "bin/dealer-adf-lead-mcp.js"
+  },
+  "scripts": {
+    "test": "node bin/dealer-adf-lead-mcp.js --self-test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "adf-xml",
+    "automotive-crm",
+    "car-dealership",
+    "dealer-bdc",
+    "vin-decoder",
+    "vinsolutions",
+    "dealersocket",
+    "lead-response"
+  ],
+  "author": "DeskWorks AI",
+  "license": "MIT"
+}

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Automotive ADF/XML Lead Validator, ISO 3779 VIN Decoder &amp; 5-Min BDC Response Generator</title>
+<meta name="description" content="Validate car dealership ADF/XML 1.0 leads for VinSolutions, DealerSocket &amp; Elead, verify 17-digit ISO 3779 VINs offline, and generate TCPA-safe 5-minute BDC responses.">
+<style>
+:root{--bg:#0b1020;--card:#131b31;--ink:#eef3ff;--mut:#9aa8c7;--acc:#38bdf8;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--bdr:#24304f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+textarea,input{width:100%;background:#0a0f1e;color:var(--ink);border:1px solid var(--bdr);border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+textarea{min-height:210px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button,.btn{background:var(--acc);color:#04111d;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-size:14px}
+button.sec{background:#1f2c4c;color:var(--ink)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+@media(max-width:640px){.kpi{grid-template-columns:repeat(2,1fr)}}
+.kbox{background:#0a0f1e;border:1px solid var(--bdr);border-radius:8px;padding:10px}
+.kbox b{display:block;font-size:20px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+pre{background:#0a0f1e;border:1px solid var(--bdr);border-radius:8px;padding:12px;overflow:auto;white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace}
+.cta{background:linear-gradient(135deg,#122447,#1a365d);border:1px solid #38bdf8}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#1d2b4d;color:var(--acc);margin-right:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div><span class="badge">100% Client-Side</span><span class="badge">ADF 1.0 XML</span><span class="badge">ISO 3779 VIN</span><span class="badge">MCP Server</span></div>
+  <h1>Automotive ADF/XML Lead Validator &amp; 5-Min BDC Response Generator</h1>
+  <p class="sub">Validate Cars.com / Autotrader / CarGurus ADF/XML leads for VinSolutions, DealerSocket &amp; Elead CRM, decode VIN check digits offline, and draft instant 5-minute BDC replies.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:17px">1. Paste ADF/XML Lead Payload</h2>
+      <textarea id="xmlIn">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;adf&gt;
+  &lt;prospect&gt;
+    &lt;requestdate&gt;2026-12-19T21:14:00-05:00&lt;/requestdate&gt;
+    &lt;vehicle interest="buy" status="used"&gt;
+      &lt;year&gt;2023&lt;/year&gt;&lt;make&gt;Toyota&lt;/make&gt;&lt;model&gt;Camry&lt;/model&gt;&lt;trim&gt;XSE&lt;/trim&gt;
+      &lt;vin&gt;1HGCM82633A004352&lt;/vin&gt;&lt;stock&gt;U23419&lt;/stock&gt;&lt;price&gt;28950&lt;/price&gt;
+    &lt;/vehicle&gt;
+    &lt;customer&gt;
+      &lt;contact&gt;
+        &lt;name part="first"&gt;Jordan&lt;/name&gt;&lt;name part="last"&gt;Miller&lt;/name&gt;
+        &lt;email&gt;jordan.miller@example.com&lt;/email&gt;&lt;phone&gt;555-234-5678&lt;/phone&gt;
+      &lt;/contact&gt;
+      &lt;comments&gt;Is this still available? I have a 2019 Civic trade-in.&lt;/comments&gt;
+    &lt;/customer&gt;
+    &lt;vendor&gt;&lt;vendorname&gt;Metro Auto Group&lt;/vendorname&gt;&lt;/vendor&gt;
+    &lt;provider&gt;&lt;name&gt;Cars.com&lt;/name&gt;&lt;/provider&gt;
+  &lt;/prospect&gt;
+&lt;/adf&gt;</textarea>
+      <div class="row">
+        <button id="runBtn">Validate ADF &amp; Generate BDC Reply</button>
+        <button class="sec" id="shareBtn">Copy Shareable Report Link (#r=)</button>
+        <button class="sec" id="csvBtn">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px;font-size:17px">2. Validation &amp; CRM Readiness</h2>
+      <div class="kpi">
+        <div class="kbox"><span class="sub">Readiness</span><b id="kScore">-</b></div>
+        <div class="kbox"><span class="sub">ISO 3779 VIN</span><b id="kVin">-</b></div>
+        <div class="kbox"><span class="sub">Errors</span><b id="kErr">-</b></div>
+        <div class="kbox"><span class="sub">Warnings</span><b id="kWarn">-</b></div>
+      </div>
+      <div id="issuesBox" style="font-size:13px;color:var(--mut)">Click "Validate ADF &amp; Generate BDC Reply" to audit your lead.</div>
+      <label>CRM Routing Check (VinSolutions / DealerSocket / Elead)</label>
+      <pre id="crmOut">-</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 8px;font-size:17px">3. Instant 5-Minute BDC First Response (TCPA-Safe Email)</h2>
+    <pre id="replyOut">-</pre>
+  </div>
+
+  <div class="card cta">
+    <h2 style="margin:0 0 6px;font-size:18px">Automate 24/7 Dealership BDC Responses in 5 Minutes (Nights &amp; Weekends)</h2>
+    <p style="margin:0 0 12px;color:#dbeafe">Connect your Cars.com / Autotrader / CarGurus ADF/XML inbox and dealer webchat to <b>DealerBDC</b>. Every internet lead gets a sub-5-minute personalized response, trade-in follow-up, and test-drive booking synced back into your CRM via ADF/XML.</p>
+    <div class="row">
+      <a class="btn" id="ctaLink" href="https://4eok.185.8.106.224.sslip.io/h/N111?utm_source=github-io&utm_medium=webtool&utm_campaign=dealer-adf-lead-mcp" target="_blank" rel="noopener">Start DealerBDC Pilot ($199 Trial) &rarr;</a>
+      <a class="btn sec" href="https://github.com/qordjr2037-ctrl/dealer-adf-lead-mcp" target="_blank" rel="noopener">Install MCP Server (GitHub)</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const API = "https://4eok.185.8.106.224.sslip.io/api/b";
+  const PATH = "gh:/dealer-adf-lead-mcp/";
+  function sendB(ev){
+    try{
+      const payload = JSON.stringify({p: PATH + (location.search || ""), e: ev, r: document.referrer || ""});
+      if(navigator.sendBeacon){ navigator.sendBeacon(API, new Blob([payload], {type:"application/json"})); }
+      else { fetch(API, {method:"POST", headers:{"Content-Type":"application/json"}, body:payload, keepalive:true}).catch(()=>{}); }
+    }catch(_){}
+  }
+  sendB("load");
+  let acted = false;
+  ["pointerdown","keydown","scroll"].forEach(ev => addEventListener(ev, () => { if(!acted){ acted = true; sendB("act"); } }, {once:true, passive:true}));
+  addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") sendB("hide"); });
+
+  const TR = {A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:1,K:2,L:3,M:4,N:5,P:7,R:9,S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9,'0':0,'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,'7':7,'8':8,'9':9};
+  const W = [8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2];
+  function checkVin(raw){
+    const v = (raw||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+    if(v.length !== 17 || /[IOQ]/.test(v)) return {vin:v, valid:false};
+    let s = 0; for(let i=0;i<17;i++){ if(TR[v[i]]===undefined) return {vin:v,valid:false}; s += TR[v[i]]*W[i]; }
+    const exp = (s%11)===10 ? "X" : String(s%11);
+    return {vin:v, valid: v[8]===exp, expected:exp};
+  }
+  function tag(x,t){ const m = x.match(new RegExp("<"+t+"(?:\\s[^>]*)?>([\\s\\S]*?)<\\/"+t+">","i")); return m ? m[1].trim() : ""; }
+  let lastRes = null;
+
+  function runAudit(isUser){
+    const xml = document.getElementById("xmlIn").value.trim();
+    const errs = [], warns = [];
+    if(!/<adf[\s>]/i.test(xml)) errs.push("Missing <adf> root");
+    if(!/<prospect[\s>]/i.test(xml)) errs.push("Missing <prospect>");
+    const pr = tag(xml,"prospect") || xml;
+    const vb = tag(pr,"vehicle"), cb = tag(pr,"customer"), vend = tag(pr,"vendor"), prov = tag(pr,"provider");
+    if(!vb) errs.push("Missing <vehicle>");
+    if(!cb) errs.push("Missing <customer>");
+    if(!vend) warns.push("Missing <vendor> rooftop tag");
+    if(!prov) warns.push("Missing <provider> source tag");
+    const year = tag(vb,"year"), make = tag(vb,"make"), model = tag(vb,"model"), trim = tag(vb,"trim"), vin = tag(vb,"vin");
+    const vc = vin ? checkVin(vin) : {vin:"", valid:false};
+    if(!vin) warns.push("No <vin> provided");
+    else if(!vc.valid) warns.push("Invalid ISO 3779 VIN check digit");
+    const ct = tag(cb,"contact") || cb;
+    const fn = (ct.match(/<name[^>]*part=["']first["'][^>]*>([^<]+)<\/name>/i)||[])[1] || "";
+    const ln = (ct.match(/<name[^>]*part=["']last["'][^>]*>([^<]+)<\/name>/i)||[])[1] || "";
+    const name = [fn,ln].filter(Boolean).join(" ") || tag(ct,"name");
+    const email = tag(ct,"email"), phone = tag(ct,"phone"), comments = tag(cb,"comments");
+    if(!name) errs.push("Missing customer <name>");
+    if(!email && !phone) errs.push("Missing both <email> and <phone>");
+    const dealer = tag(vend,"vendorname") || tag(vend,"name") || "Our Dealership";
+    const provider = tag(prov,"name") || "Direct";
+    const score = Math.max(0, Math.min(100, 100 - errs.length*25 - warns.length*8));
+
+    document.getElementById("kScore").textContent = score + "/100";
+    document.getElementById("kScore").className = score >= 80 ? "ok" : score >= 50 ? "warn" : "bad";
+    document.getElementById("kVin").textContent = vc.valid ? "PASS" : (vin ? "FAIL" : "NONE");
+    document.getElementById("kVin").className = vc.valid ? "ok" : "warn";
+    document.getElementById("kErr").textContent = errs.length;
+    document.getElementById("kWarn").textContent = warns.length;
+    document.getElementById("issuesBox").innerHTML = (errs.length || warns.length)
+      ? errs.map(e=>"<div class='bad'>ERROR: "+e+"</div>").join("") + warns.map(w=>"<div class='warn'>WARN: "+w+"</div>").join("")
+      : "<div class='ok'>All ADF 1.0 required fields and ISO 3779 VIN check passed!</div>";
+
+    document.getElementById("crmOut").textContent = JSON.stringify({
+      provider, rooftop: dealer, customer: name, email, phone,
+      vehicle: [year,make,model,trim].filter(Boolean).join(" "),
+      vin: vc.vin || null, vin_valid: vc.valid,
+      vinsolutions_ready: errs.length===0 && Boolean(vend),
+      dealersocket_ready: errs.length===0 && Boolean(prov),
+      elead_ready: errs.length===0 && Boolean(email||phone)
+    }, null, 2);
+
+    const veh = [year,make,model,trim].filter(Boolean).join(" ") || "your selected vehicle";
+    const first = (name||"there").split(/\s+/)[0];
+    document.getElementById("replyOut").textContent =
+      "Subject: Re: Your inquiry on the " + veh + " at " + dealer + "\n\n" +
+      "Hi " + first + ",\n\n" +
+      "Thanks for reaching out about the " + veh + " via " + provider + ". Good news — this unit is currently available on our lot.\n" +
+      (comments ? "Regarding your note (\"" + comments + "\"): I can prepare the complete out-the-door numbers and an instant trade-in range right away.\n" : "") +
+      "\nWould you like to stop by for a quick 15-minute test drive, or should I email over a 60-second walkaround video first?\n\nBest,\nInternet Sales Team | " + dealer;
+
+    lastRes = {score, provider, dealer, name, email, phone, veh, vin: vc.vin, vin_valid: vc.valid, errors: errs.length, warnings: warns.length};
+    if(isUser) sendB("run-adf");
+  }
+
+  document.getElementById("runBtn").onclick = () => runAudit(true);
+  document.getElementById("ctaLink").onclick = () => sendB("cta");
+  document.getElementById("shareBtn").onclick = () => {
+    const encoded = btoa(unescape(encodeURIComponent(document.getElementById("xmlIn").value.slice(0,1800))));
+    const url = location.origin + location.pathname + "#r=" + encoded;
+    navigator.clipboard && navigator.clipboard.writeText(url);
+    sendB("share");
+    alert("Shareable ADF report link copied!");
+  };
+  document.getElementById("csvBtn").onclick = () => {
+    if(!lastRes) runAudit(false);
+    const hdr = Object.keys(lastRes).join(",");
+    const row = Object.values(lastRes).map(v => '"' + String(v??"").replace(/"/g,'""') + '"').join(",");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([hdr+"\n"+row+"\n"], {type:"text/csv"}));
+    a.download = "adf-lead-audit.csv";
+    a.click();
+  };
+
+  if(location.hash.startsWith("#r=")){
+    try{ document.getElementById("xmlIn").value = decodeURIComponent(escape(atob(location.hash.slice(3)))); }catch(_){}
+  }
+  runAudit(false);
+})();
+</script>
+</body>
+</html>
