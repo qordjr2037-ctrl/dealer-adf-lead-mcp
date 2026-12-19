@@ -101,9 +101,9 @@ pre{background:#0a0f1e;border:1px solid var(--bdr);border-radius:8px;padding:12p
   const PATH = "gh:/dealer-adf-lead-mcp/";
   function sendB(ev){
     try{
-      const payload = JSON.stringify({p: PATH + (location.search || ""), e: ev, r: document.referrer || ""});
-      if(navigator.sendBeacon){ navigator.sendBeacon(API, new Blob([payload], {type:"application/json"})); }
-      else { fetch(API, {method:"POST", headers:{"Content-Type":"application/json"}, body:payload, keepalive:true}).catch(()=>{}); }
+      const payload = JSON.stringify({p: PATH + (location.search || ""), e: ev, a: 1, r: document.referrer || ""});
+      if(navigator.sendBeacon){ navigator.sendBeacon(API, payload); }
+      else { fetch(API, {method:"POST", mode:"no-cors", body:payload, keepalive:true}).catch(()=>{}); }
     }catch(_){}
   }
   sendB("load");
